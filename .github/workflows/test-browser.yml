@@ -1,0 +1,44 @@
+name: Test browser
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Test sites
+        run: |
+          python3 - <<'PY'
+          import re
+          from playwright.sync_api import sync_playwright
+          UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          tests = [
+            ("pararius", "https://www.pararius.nl/huurwoningen/leiden/0-1500/2-slaapkamers", r"-te-huur/"),
+            ("pararius2", "https://www.pararius.nl/huurwoningen/haarlem/0-1500/2-slaapkamers", r"-te-huur/"),
+            ("huurwoningen", "https://www.huurwoningen.nl/in/leiden/?price=0-1500&bedrooms=2", r"/huren/[^/]+/[0-9a-f]{8}/"),
+            ("huurwoningen2", "https://www.huurwoningen.nl/in/haarlem/?price=0-1500&bedrooms=2", r"/huren/[^/]+/[0-9a-f]{8}/"),
+            ("huurstunt", "https://www.huurstunt.nl/huren/leiden/", r"/huren/in/"),
+            ("huurstunt2", "https://www.huurstunt.nl/huren/haarlem/", r"/huren/in/"),
+            ("funda", "https://www.funda.nl/zoeken/huur/?selected_area=haarlem&price=0-2500&sort=publish_date_sort_order_desc", r"/detail/huur/"),
+          ]
+          with sync_playwright() as p:
+              b = p.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled"])
+              for naam, url, pat in tests:
+                  ctx = b.new_context(locale="nl-NL", user_agent=UA, viewport={"width": 1280, "height": 900})
+                  pg = ctx.new_page()
+                  try:
+                      r = pg.goto(url, wait_until="domcontentloaded", timeout=45000)
+                      try: pg.wait_for_load_state("networkidle", timeout=8000)
+                      except Exception: pass
+                      html = pg.content()
+                      links = set(re.findall(r'href="([^"]*' + pat + r'[^"]*)"', html))
+                      print(f"RESULTAAT {naam}: status {r.status if r else '?'}, {len(links)} links, titel: {pg.title()[:60]}")
+                  except Exception as e:
+                      print(f"RESULTAAT {naam}: FOUT {e}")
+                  ctx.close()
+          PY

@@ -1,0 +1,96 @@
+# Huurbot instellingen
+# Pas dit bestand aan om je zoekwensen te veranderen.
+
+max_huur: 1500          # maximale huur per maand in euro
+min_slaapkamers: 2
+min_m2: 80              # minimale woonoppervlakte
+
+# Plaatsen binnen ongeveer 20 km rond Hillegom, plus Leidschendam-Voorburg.
+# Schrijf plaatsnamen zoals ze in de webadressen staan:
+# kleine letters, spaties worden streepjes (nieuw-vennep).
+# Plaats overslaan? Zet er een # voor.
+plaatsen:
+  # Rond Hillegom (ca. 20 km)
+  - hillegom
+  - lisse
+  - lisserbroek
+  - sassenheim
+  - voorhout
+  - warmond
+  - noordwijkerhout
+  - de-zilk
+  - noordwijk
+  - katwijk
+  - rijnsburg
+  - valkenburg
+  - oegstgeest
+  - leiden
+  - leiderdorp
+  - haarlem
+  - heemstede
+  - bennebroek
+  - vogelenzang
+  - aerdenhout
+  - bloemendaal
+  - overveen
+  - zandvoort
+  - hoofddorp
+  - nieuw-vennep
+  - cruquius
+  - zwaanshoek
+  # Eerder gekozen
+  - leidschendam
+  - voorburg
+
+# Welke sites de bot afloopt (true = aan, false = uit)
+sites:
+  pararius: true
+  huurwoningen: true
+  funda: true
+  kamernet: true
+  huurstunt: true
+  directwonen: true
+  123wonen: true
+  ikwilhuren: true     # MVGM, grote verhuurder van nieuwbouw
+
+# ---------- Wensen ----------
+# De bot opent elke nieuwe woning en leest de omschrijving.
+
+# Harde eisen: per eis moet minstens één van de woorden in de advertentie staan.
+# "geen balkon" of "no garden" telt niet mee.
+moet_hebben:
+  - naam: Balkon of tuin
+    woorden: [balkon, balkons, tuin, achtertuin, voortuin, zijtuin, stadstuin,
+              dakterras, terras, loggia, patio, balcony, garden, terrace]
+
+# Uitsluiten: staat één van deze zinnen in de advertentie, dan geen melding.
+uitsluiten:
+  - naam: Alleen studenten
+    zinnen: [alleen studenten, alleen voor studenten, uitsluitend studenten,
+             uitsluitend voor studenten, studentenwoning, only students,
+             only for students, students only, only suitable for students,
+             student housing, only available for students,
+             alleen beschikbaar voor studenten]
+  - naam: Alleen expats
+    zinnen: [alleen expats, alleen voor expats, uitsluitend expats,
+             uitsluitend voor expats, only expats, only for expats,
+             expats only, only suitable for expats, only available for expats,
+             available for expats only, alleen beschikbaar voor expats]
+  - naam: Woningruil
+    zinnen: [alleen beschikbaar voor woningruil, alleen via woningruil,
+             ruilwoning, woningruil aangeboden, only available for home swap]
+  - naam: Seniorenwoning
+    zinnen: ["55+", "55-plus", "65+", seniorenwoning, senioren, ouderenwoning,
+             for seniors, seniors only]
+
+# Kan de bot een advertentie niet openen? true = toch melden met "check zelf",
+# false = overslaan.
+onleesbaar_toch_melden: true
+
+# ---------- Techniek ----------
+# Seconden wachten tussen twee pagina's van dezelfde site
+pauze_tussen_paginas: 2
+
+# Na zoveel mislukte pogingen achter elkaar krijg je een waarschuwing
+# dat een site niet meer werkt (bij elke 10 minuten = ongeveer 1 uur).
+waarschuw_na_fouten: 6

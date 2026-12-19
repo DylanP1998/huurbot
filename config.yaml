@@ -44,11 +44,11 @@ plaatsen:
 
 # Welke sites de bot afloopt (true = aan, false = uit)
 sites:
-  pararius: true
-  huurwoningen: true
-  funda: true
+  pararius: false
+  huurwoningen: false
+  funda: false
   kamernet: true
-  huurstunt: true
+  huurstunt: false
   directwonen: true
   123wonen: true
   ikwilhuren: true     # MVGM, grote verhuurder van nieuwbouw

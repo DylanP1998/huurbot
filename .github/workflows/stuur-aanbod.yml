@@ -1,0 +1,58 @@
+name: Stuur huidig aanbod
+
+on:
+  workflow_dispatch:   # alleen handmatig starten
+
+jobs:
+  stuur:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stuur woningen naar Telegram
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          woningen = [
+            ("Leiden", "Betaplein 211", "ikwilhuren.nu", "https://ikwilhuren.nu/object/leiden-2321ks-211-betaplein-80d355757323e366ced6975b4b794f19"),
+            ("Leiden", "Betaplein 295", "ikwilhuren.nu", "https://ikwilhuren.nu/object/leiden-2321ks-295-betaplein-a8ea2b0466e01ceef148629392e4f318"),
+            ("Leiden", "Betaplein", "Huurwoningen.nl", "https://www.huurwoningen.nl/huren/leiden/bc9306f8/betaplein"),
+            ("Leiden", "Omegaplantsoen 313", "ikwilhuren.nu", "https://ikwilhuren.nu/object/leiden-2321kv-313-omegaplantsoen-c2d10f14e2deb6baf540dae0c5f54eda"),
+            ("Leiden", "Rijnstraat", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/leiden/rijnstraat/appartement-523887"),
+            ("Leiden", "Rijnstraat", "Huurstunt", "https://www.huurstunt.nl/appartement/huren/in/leiden/rijnstraat/gRw2K"),
+            ("Leiden", "Robijnhof", "Huurstunt", "https://www.huurstunt.nl/appartement/huren/in/leiden/robijnhof/gnG7s"),
+            ("Leiden", "Cosijnstraat", "Huurstunt", "https://www.huurstunt.nl/appartement/huren/in/leiden/cosijnstraat/gdPpQ"),
+            ("Leiden", "Lusthoflaan", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/leiden/lusthoflaan/appartement-525299"),
+            ("Leiden", "Formosastraat", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/leiden/formosastraat/appartement-524979"),
+            ("Leiden", "Hogewoerd", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/leiden/hogewoerd/appartement-523950"),
+            ("Leiden", "Lammermarkt", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/leiden/lammermarkt/appartement-523812"),
+            ("Leiden", "Sophiastraat", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/leiden/sophiastraat/appartement-521868"),
+            ("Leiderdorp", "Kwikstaartplein", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/leiderdorp/kwikstaartplein/appartement-525571"),
+            ("Oegstgeest", "Geversstraat", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/oegstgeest/geversstraat/appartement-525291"),
+            ("Rijnsburg", "Korte Voorhouterweg", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/rijnsburg/korte-voorhouterweg/appartement-521949"),
+            ("Noordwijk", "Golfweg", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/noordwijk-zh/golfweg/woning-523702"),
+            ("Haarlem", "Poeldijkweg 28", "ikwilhuren.nu", "https://ikwilhuren.nu/object/haarlem-2035ln-28-poeldijkweg-bb3d1247bb16c0e6db91e84b4c5b12ae"),
+            ("Haarlem", "Poeldijkweg", "Huurstunt", "https://www.huurstunt.nl/appartement/huren/in/haarlem/poeldijkweg/goN7h"),
+            ("Haarlem", "Jansstraat", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/haarlem/jansstraat/appartement-525242"),
+            ("Haarlem", "Schoterstraat", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/haarlem/schoterstraat/appartement-524547"),
+            ("Hoofddorp", "Antje Breijerstraat 56", "ikwilhuren.nu", "https://ikwilhuren.nu/object/hoofddorp-2132zt-56-antje-breijerstraat-aed8a4a99a90bc24ec34ca99176dfcf"),
+            ("Hoofddorp", "Antje Breijerstraat", "Huurstunt", "https://www.huurstunt.nl/appartement/huren/in/hoofddorp/antje-breijerstraat/goBfM"),
+            ("Zandvoort", "Lorentzstraat", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/zandvoort/lorentzstraat/appartement-524101"),
+            ("Leidschendam", "Damlaan", "DirectWonen", "https://directwonen.nl/huurwoningen-huren/leidschendam/damlaan/appartement-524117"),
+          ]
+          token = os.environ["TELEGRAM_TOKEN"]
+          chats = [c.strip() for c in os.environ["TELEGRAM_CHAT_ID"].split(",") if c.strip()]
+          def stuur(tekst):
+              for chat in chats:
+                  data = json.dumps({"chat_id": chat, "text": tekst}).encode()
+                  req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data,
+                                               headers={"Content-Type": "application/json"})
+                  urllib.request.urlopen(req, timeout=20).read()
+                  time.sleep(1.2)
+          stuur(f"📋 Huidig aanbod bij de start van de bot ({len(woningen)} advertenties). "
+                "Nog niet gecontroleerd op balkon/tuin; check zelf even.")
+          for plaats, straat, site, url in woningen:
+              stuur(f"🏠 {plaats}: {straat} ({site})\n{url}")
+          print("verstuurd:", len(woningen))
+          PY

@@ -27,7 +27,7 @@ def normalize(url):
 def plaats_in_url(url, plaatsen):
     path = urlsplit(url).path.lower()
     for p in plaatsen:
-        if re.search(rf"(?<![a-z]){re.escape(p)}(?![a-z])", path):
+        if re.search(rf"(?<![a-z]){re.escape(p)}(?![a-z]|-lb)", path):
             return p
     return None
 
@@ -82,7 +82,7 @@ def parse_listings(html, page_url, link_re):
 
 def past_basis(item, cfg):
     """Filters die al op de zoekpagina te zien zijn. Onbekend = doorlaten."""
-    if STATUS_RE.search(item["kaart"]):
+    if STATUS_RE.search(item["kaart"]) or re.search(r"studio|/kamer", item["url"] + " " + item["titel"], re.I):
         return False
     if item["prijs"] and item["prijs"] > cfg["max_huur"]:
         return False
